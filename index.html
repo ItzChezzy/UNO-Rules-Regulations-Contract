@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Family UNO Contract</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#c8161d;color:#16161a;font:17px/1.6 Georgia,serif;padding:24px 12px}
+main{max-width:640px;margin:auto;background:#fff;border:10px solid #fff;outline:4px solid #ffcc00;border-radius:18px;padding:20px}
+h1{font:900 2.3rem/1.1 "Arial Black",Impact,sans-serif;margin:0 0 12px;color:#c8161d}
+li{margin-bottom:8px}
+label{display:block;font-weight:bold;margin-top:16px}
+input[type=text],input[type=email]{width:100%;padding:10px;font:inherit;border:2px solid #16161a;border-radius:6px}
+canvas{width:100%;height:180px;border:2px dashed #16161a;border-radius:6px;touch-action:none;cursor:crosshair}
+button{font:bold 1rem Arial,sans-serif;padding:12px 18px;border-radius:30px;border:2px solid #16161a;background:#fff;color:#16161a;cursor:pointer}
+#send{background:#0956a8;color:#fff;width:100%;margin-top:18px}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #0956a8}
+</style>
+</head>
+<body>
+<main>
+<h1>The Family UNO Contract</h1>
+<p>By signing, I agree to these rules. No arguing mid-game.</p>
+<ol>
+<li>Deck: 112 cards. Red, yellow, green and blue number cards (0–9), Skip, Reverse, Draw Two, Wild, Wild Draw Four, Wild Shuffle Hands and blank Wild Customizable cards.</li>
+<li>Players and deal: 2 to 10 players. Everyone gets 7 cards. The rest is the face-down draw pile.</li>
+<li>Start: Flip cards until a number card appears. The player left of the dealer goes first, and play moves left (clockwise).</li>
+<li>Your turn: Play one card that matches the top card’s color, number or symbol, or play a Wild. A Wild Draw Four has its own limit below. One card per turn, with no doubles or runs.</li>
+<li>Can’t or won’t play: Draw one card. You may play only that card, immediately, if it is legal. Otherwise your turn ends.</li>
+<li>Number cards: No special effect.</li>
+<li>Skip: The next player loses their turn.</li>
+<li>Reverse: Direction of play flips. With 2 players it acts as a Skip.</li>
+<li>Draw Two: The next player draws 2 and loses their turn.</li>
+<li>Wild: Choose any of the four colors. You may play it even if you could play something else.</li>
+<li>Wild Draw Four: Only legal if you hold no card of the current color. Matching numbers, symbols and Wilds don’t count. Choose a color; the next player draws 4 and loses their turn.</li>
+<li>Challenge: Only the player hit by a Wild Draw Four may challenge, before drawing. They alone see your hand. If you cheated, you draw 4 instead and they take their turn. If you were legal, they draw 6 and lose their turn.</li>
+<li>Wild Shuffle Hands: Gather all hands, shuffle, and deal them out one at a time starting on your left. Then choose the color. Play continues to your left in the current direction.</li>
+<li>Wild Customizable: Plays as an ordinary Wild. No invented powers.</li>
+<li>No stacking: Draw Two and Wild Draw Four penalties can never be added to, passed on or blocked.</li>
+<li>No jump-ins: Never play out of turn, even with an identical card.</li>
+<li>Calling UNO: You must say “UNO” when playing your second-to-last card. It’s the name of the game. If you don’t, draw 4 as soon as anyone points it out, any time before the round ends. This applies even if you’ve played your last card: your win does not count, you draw 4 and the round continues.</li>
+<li>Played means played: Once a card touches the discard pile it cannot be taken back.</li>
+<li>Illegal play: If noticed before the next turn starts, take the card back and draw 2. After that the play stands. An illegal Wild Draw Four is handled only by a challenge.</li>
+<li>Empty draw pile: Keep the top discard, shuffle the rest and make a new draw pile.</li>
+<li>Going out: The round ends when you play your last card, as long as you said “UNO” (see Calling UNO). A final Draw Two or Wild Draw Four is still drawn (and can be challenged). If a challenge succeeds, you have not gone out. A final Wild Shuffle Hands is played first; having no card left, you are still dealt in.</li>
+<li>Scoring: The round winner scores the cards left in other hands: numbers at face value; Skip, Reverse and Draw Two 20; Wild Shuffle Hands and Customizable 40; Wild and Wild Draw Four 50. First to 500 wins.</li>
+<li>Honesty: No peeking, showing hands, trading cards or secretly helping another player.</li>
+<li>Disputes: These written rules win. Anything not covered is decided by majority vote before play continues, and added here only between games.</li>
+</ol>
+<form id="f">
+<label for="name">Full name</label>
+<input type="text" id="name" maxlength="60" required>
+<label for="email">Your email</label>
+<input type="email" id="email" required>
+<label for="pad">Sign with your finger or mouse</label>
+<canvas id="pad" width="600" height="180"></canvas>
+<button type="button" id="clear">Clear signature</button>
+<label><input type="checkbox" required> I have read the rules and agree to follow them.</label>
+<button id="send">Sign and send contract</button>
+<p id="msg" role="status"></p>
+</form>
+</main>
+<script>
+// Paste your Google Apps Script web app URL here
+const SCRIPT_URL = "PASTE_YOUR_URL_HERE";
+
+const $ = id => document.getElementById(id);
+const pad = $("pad"), ctx = pad.getContext("2d");
+let drawing = false, signed = false;
+function wipe(){ ctx.fillStyle="#fff"; ctx.fillRect(0,0,600,180); ctx.beginPath(); signed=false; }
+wipe();
+ctx.lineWidth=3; ctx.lineCap="round"; ctx.strokeStyle="#16161a";
+const pos = e => { const r=pad.getBoundingClientRect(); return [(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*180/r.height]; };
+pad.onpointerdown = e => { drawing=true; pad.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.moveTo(...pos(e)); };
+pad.onpointermove = e => { if(drawing){ ctx.lineTo(...pos(e)); ctx.stroke(); signed=true; } };
+pad.onpointerup = pad.onpointercancel = () => drawing=false;
+$("clear").onclick = wipe;
+
+$("f").onsubmit = async e => {
+  e.preventDefault();
+  const msg = $("msg"), btn = $("send");
+  if(!signed){ msg.textContent="Add your signature before sending."; return; }
+  btn.disabled=true; msg.textContent="Sending…";
+  try{
+    const res = await fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify({
+      name:$("name").value, email:$("email").value, signature:pad.toDataURL("image/png")})});
+    const out = await res.json();
+    if(!out.ok) throw new Error(out.error);
+    msg.textContent="Signed. Check your email for your copy.";
+  }catch(err){
+    msg.textContent="The contract didn’t send. Try again, or tell the game host.";
+    btn.disabled=false;
+  }
+};
+</script>
+</body>
+</html>
